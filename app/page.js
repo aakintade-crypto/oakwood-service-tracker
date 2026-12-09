@@ -23,7 +23,6 @@ export default function Home() {
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
 
-  // Student hours lookup states
   const [lookupEmail, setLookupEmail] = useState('');
   const [logs, setLogs] = useState([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
@@ -100,7 +99,6 @@ export default function Home() {
     });
     setSubmitting(false);
 
-    // Automatically refresh the student's organization breakdown below
     setLookupEmail(submittedEmail);
     fetchStudentLogs(submittedEmail);
   };
@@ -110,7 +108,6 @@ export default function Home() {
     fetchStudentLogs(lookupEmail);
   };
 
-  // Group logs by organization name (case-insensitive)
   const orgBreakdown = Object.values(
     logs.reduce((acc, log) => {
       const rawName = (log.organization_name || 'Unspecified Organization').trim();
@@ -189,7 +186,6 @@ export default function Home() {
       }}
     >
       <main style={{ maxWidth: '640px', margin: '0 auto' }}>
-        {/* Frosted Glass Form Card */}
         <section
           style={{
             background: 'rgba(13, 33, 26, 0.58)',
@@ -202,7 +198,6 @@ export default function Home() {
             marginBottom: '28px',
           }}
         >
-          {/* Header with Medal Emblem */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
             <div
               style={{
@@ -218,7 +213,6 @@ export default function Home() {
                 boxShadow: '0 0 20px rgba(16, 185, 129, 0.2)',
               }}
             >
-              {/* Medal SVG Icon */}
               <svg
                 width="28"
                 height="28"
@@ -291,4 +285,274 @@ export default function Home() {
                   name="organization_name"
                   placeholder="e.g. Food Bank"
                   value={formData.organization_name}
-                  onChange
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Hours Logged *</label>
+                <input
+                  style={inputStyle}
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  name="hours_logged"
+                  placeholder="e.g. 2.5"
+                  value={formData.hours_logged}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Service Date *</label>
+                <input
+                  style={{ ...inputStyle, colorScheme: 'dark' }}
+                  type="date"
+                  name="service_date"
+                  value={formData.service_date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+              <div>
+                <label style={labelStyle}>Supervisor Name *</label>
+                <input
+                  style={inputStyle}
+                  name="supervisor_name"
+                  placeholder="Supervisor full name"
+                  value={formData.supervisor_name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Supervisor Email *</label>
+                <input
+                  style={inputStyle}
+                  type="email"
+                  name="supervisor_email"
+                  placeholder="supervisor@organization.org"
+                  value={formData.supervisor_email}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label style={labelStyle}>Description of Work *</label>
+              <textarea
+                style={inputStyle}
+                rows={3}
+                name="description"
+                placeholder="Briefly describe the service activities you completed..."
+                value={formData.description}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              style={{
+                ...greenButtonStyle,
+                width: '100%',
+                opacity: submitting ? 0.7 : 1,
+              }}
+            >
+              {submitting ? 'Submitting Hours...' : 'Submit Hours →'}
+            </button>
+          </form>
+
+          {message && (
+            <div
+              style={{
+                marginTop: '18px',
+                padding: '12px 16px',
+                borderRadius: '10px',
+                backgroundColor: isError ? 'rgba(220, 38, 38, 0.2)' : 'rgba(16, 185, 129, 0.18)',
+                border: `1px solid ${isError ? 'rgba(248, 113, 113, 0.4)' : 'rgba(52, 211, 153, 0.4)'}`,
+                color: isError ? '#fecaca' : '#a7f3d0',
+                fontSize: '14px',
+                fontWeight: '600',
+              }}
+            >
+              {message}
+            </div>
+          )}
+        </section>
+
+        <section
+          style={{
+            background: 'rgba(13, 33, 26, 0.58)',
+            backdropFilter: 'blur(18px)',
+            WebkitBackdropFilter: 'blur(18px)',
+            borderRadius: '20px',
+            border: '1px solid rgba(52, 211, 153, 0.25)',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+            padding: '28px 32px',
+          }}
+        >
+          <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: '700', color: '#ffffff' }}>
+            My Logged Hours by Organization
+          </h2>
+          <p style={{ margin: '0 0 18px', fontSize: '13px', color: '#a7f3d0' }}>
+            Enter your student email to view your total hours broken down by each organization.
+          </p>
+
+          <form onSubmit={handleLookupSubmit} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
+            <input
+              style={{ ...inputStyle, flex: '1 1 220px' }}
+              type="email"
+              placeholder="Enter your student email..."
+              value={lookupEmail}
+              onChange={(e) => setLookupEmail(e.target.value)}
+              required
+            />
+            <button type="submit" disabled={loadingLogs} style={greenButtonStyle}>
+              {loadingLogs ? 'Loading...' : 'View My Hours'}
+            </button>
+          </form>
+
+          {hasSearched && !loadingLogs && logs.length === 0 && (
+            <p style={{ margin: 0, fontSize: '14px', color: '#a7f3d0', textAlign: 'center', padding: '16px 0' }}>
+              No service hours found for <strong>{lookupEmail}</strong> yet.
+            </p>
+          )}
+
+          {logs.length > 0 && (
+            <div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '22px' }}>
+                <div
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    border: '1px solid rgba(52, 211, 153, 0.35)',
+                  }}
+                >
+                  <div style={{ fontSize: '12px', color: '#6ee7b7', fontWeight: '600' }}>Total Approved Hours</div>
+                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#ffffff', marginTop: '2px' }}>
+                    {totalApproved} <span style={{ fontSize: '14px', fontWeight: '500', color: '#a7f3d0' }}>hrs</span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    border: '1px solid rgba(251, 191, 36, 0.3)',
+                  }}
+                >
+                  <div style={{ fontSize: '12px', color: '#fcd34d', fontWeight: '600' }}>Pending Verification</div>
+                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#ffffff', marginTop: '2px' }}>
+                    {totalPending} <span style={{ fontSize: '14px', fontWeight: '500', color: '#fde68a' }}>hrs</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {orgBreakdown.map((org) => (
+                  <div
+                    key={org.name}
+                    style={{
+                      padding: '16px 18px',
+                      borderRadius: '14px',
+                      backgroundColor: 'rgba(6, 20, 15, 0.65)',
+                      border: '1px solid rgba(52, 211, 153, 0.2)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>{org.name}</span>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            padding: '4px 10px',
+                            borderRadius: '999px',
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            color: '#6ee7b7',
+                            border: '1px solid rgba(52, 211, 153, 0.35)',
+                          }}
+                        >
+                          {org.approvedHours} hrs approved
+                        </span>
+                        {org.pendingHours > 0 && (
+                          <span
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              padding: '4px 10px',
+                              borderRadius: '999px',
+                              backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                              color: '#fcd34d',
+                              border: '1px solid rgba(251, 191, 36, 0.3)',
+                            }}
+                          >
+                            {org.pendingHours} hrs pending
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid rgba(52, 211, 153, 0.12)', paddingTop: '10px' }}>
+                      {org.entries.map((entry) => {
+                        const isApproved = entry.status === 'approved';
+                        const isUnapproved = entry.status === 'unapproved';
+                        return (
+                          <div
+                            key={entry.id}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: '10px',
+                              fontSize: '13px',
+                              color: '#d1fae5',
+                            }}
+                          >
+                            <div>
+                              <span style={{ fontWeight: '600', color: '#ffffff' }}>{entry.service_date}</span>
+                              {entry.description && (
+                                <span style={{ color: '#a7f3d0' }}> — {entry.description}</span>
+                              )}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                              <span style={{ fontWeight: '700', color: '#ffffff' }}>{entry.hours_logged} hrs</span>
+                              <span
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  textTransform: 'uppercase',
+                                  padding: '2px 8px',
+                                  borderRadius: '6px',
+                                  backgroundColor: isApproved
+                                    ? 'rgba(16, 185, 129, 0.25)'
+                                    : isUnapproved
+                                    ? 'rgba(239, 68, 68, 0.25)'
+                                    : 'rgba(245, 158, 11, 0.2)',
+                                  color: isApproved ? '#6ee7b7' : isUnapproved ? '#fca5a5' : '#fcd34d',
+                                }}
+                              >
+                                {entry.status}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
