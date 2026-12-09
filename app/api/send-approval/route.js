@@ -19,18 +19,21 @@ export async function POST(request) {
     const approveUrl = `${baseUrl}/verify?token=${verificationToken}&action=approve`;
     const unapproveUrl = `${baseUrl}/verify?token=${verificationToken}&action=unapprove`;
 
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'api-key': process.env.BREVO_API_KEY,
       },
       body: JSON.stringify({
-        from: 'Oakwood Service Tracker <onboarding@resend.dev>',
-        to: [supervisorEmail],
-        reply_to: studentEmail,
+        sender: {
+          name: 'Oakwood Service Tracker',
+          email: process.env.SENDER_EMAIL,
+        },
+        to: [{ email: supervisorEmail, name: supervisorName || 'Supervisor' }],
+        replyTo: { email: studentEmail, name: studentName },
         subject: `Service Hours Verification Request: ${studentName} (${hoursLogged} hrs)`,
-        html: `
+        htmlContent: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
             <h2 style="color: #111827;">Community Service Hours Verification</h2>
             <p>Hello ${supervisorName || 'Supervisor'},</p>
